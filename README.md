@@ -6,7 +6,7 @@ Group: [X], Section: [1 / 2]
 
 ## Links
 
-- GitHub: [paste link]
+- GitHub: https://github.com/MN-Guail/smart-irrigation-agent
 - Video (5 minutes maximum): [paste link]
 
 ## About the project
@@ -42,7 +42,8 @@ pandas, matplotlib, streamlit, pytest (all listed in requirements.txt). Python 3
 
 | Name | Student ID | What she or he did |
 |---|---|---|
-| Ali Ahmed | [ID] | [work] |
-| Abdulrahman Al Shalhoub | [ID] | [work] |
-| Mohammed Guail | [ID] | [work] |
-| Hamed Al Mehadar | [ID] | [work] |
+| Mohammed Guail | S24108974 | [work] |
+| Ali Ahmed | S24109004 | [work] |
+| Abdulrahman Al Shalhoub | S24109270 | [work] |
+| Hamed Almehdhar | S24109392 | [work] |
+| Faisal Al Sahli | S24109633 | [work] |
