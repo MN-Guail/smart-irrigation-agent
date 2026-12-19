@@ -2,7 +2,7 @@
 
 CS3081 Artificial Intelligence, Effat College of Engineering, Fall 2026
 Instructor: Dr Naila Marir
-Group: [X], Section: 1
+Group: Mohammed Guail, Ali Ahmed, Abdulrahman Al Shalhoub, Hamed Almehdhar, Faisal Al Sahli · Section: 1
 
 ## Links
 
