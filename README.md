@@ -7,7 +7,7 @@ Group: Mohammed Guail, Ali Ahmed, Abdulrahman Al Shalhoub, Hamed Almehdhar, Fais
 ## Links
 
 - GitHub: https://github.com/MN-Guail/smart-irrigation-agent
-- Video (5 minutes maximum): https://drive.google.com/file/d/1a6HDPlfapDn4tVxp4Z8xFSm8KRInccVY/view?usp=sharing
+- Video (5 minutes maximum): https://drive.google.com/file/d/1sfZdw-oDf5DoWSLfnAiG7anTZjPHJwWB/view?usp=sharing
 
 ## About the project
 
