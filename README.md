@@ -47,3 +47,8 @@ pandas, matplotlib, streamlit, pytest (all listed in requirements.txt). Python 3
 | Abdulrahman Al Shalhoub | S24109270 | Dashboard and experiments (`dashboard.py`, `run_experiments.py`) |
 | Hamed Almehdhar | S24109392 | Agent design (rules, constraints) and architecture figure |
 | Faisal Al Sahli | S24109633 | Problem statement, literature review and poster |
+
+
+## Demo tips
+
+Run the commands above from the main folder of the GitHub repository. For slide 4, use seed 0 and day 12, then switch from Normal to Faulty sensor and compare Farm C. The Report results tab runs all 300 trials, whatever the sidebar is set to. The `screenshots` folder in the repository has dashboard captures for Normal and Faulty sensor (day 12, seed 0) and the coverage and water-waste graphs from Report results.

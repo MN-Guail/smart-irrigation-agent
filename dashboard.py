@@ -2,6 +2,8 @@
 
 Run with:   streamlit run dashboard.py
 """
+from pathlib import Path
+from base64 import b64encode
 import pandas as pd
 import streamlit as st
 
@@ -20,12 +22,15 @@ def simulate(scenario_key, system, seed):
 
 
 # ---------------- sidebar ----------------
-st.sidebar.title("💧 Controls")
+root = Path(__file__).parent
+art = "data:image/png;base64," + b64encode((root / "valley.png").read_bytes()).decode()
+st.html("<style>" + (root / "orchard.css").read_text().replace("DATA", art) + "</style>")
+st.sidebar.title("Field controls")
 scenario_key = st.sidebar.selectbox("Scenario", list(SCENARIOS),
                                     format_func=lambda k: SCENARIOS[k].name)
 scenario = SCENARIOS[scenario_key]
-st.sidebar.caption(scenario.description)
-seed = st.sidebar.number_input("Random seed (same seed = same days)", 0, 999, 0)
+st.sidebar.html(f'<div class="description">{scenario.description}</div>')
+seed = st.sidebar.number_input("Random seed", 0, 999, 0)
 show_trusting = st.sidebar.checkbox("Also show the sensor-trusting agent", value=False)
 day = st.sidebar.slider("Day", 1, 30, 12)
 
@@ -35,41 +40,37 @@ smart_df, smart_alerts = data["smart"]
 fixed_df, _ = data["fixed"]
 
 # ---------------- header ----------------
-st.title("Smart Irrigation Decision Agent")
+
 env = Environment(scenario, seed=seed)
 supply = env.supply_on(day - 1)
 pct = round(100 * supply / env.base_supply)
 shortage = pct < 100
-c1, c2, c3 = st.columns(3)
-c1.metric("Day", f"{day} / 30")
-c2.metric("Water available today", f"{supply:.1f} mm", f"{pct - 100}% vs normal" if shortage else None)
-c3.metric("Mode", "SHORTAGE" if shortage else "Normal")
-
-# ---------------- farm cards ----------------
 today_smart = smart_df[smart_df.day == day].set_index("farm")
 today_fixed = fixed_df[fixed_df.day == day].set_index("farm")
-cols = st.columns(3)
+flags = today_smart.flag.isin(["missing","suspect"]).sum()
+st.html(f"""<div class="panorama"><p>{scenario.name} · Day {day} of 30</p>
+<h1>Smart Irrigation<br>Decision Agent</h1></div>
+<div class="band"><div>{"Reduced supply" if shortage else "Water available"}<b>{supply:.1f} mm</b></div>
+<div>Allocated<b>{today_smart.given.sum():.1f} mm</b></div>
+<div>Healthy farms<b>{6-int(today_smart.stressed.sum())} / 6</b></div>
+<div>Sensor flags<b>{flags}</b></div></div>""")
+cards = []
 for i, farm in enumerate(FARMS):
     s, f = today_smart.loc[farm.name], today_fixed.loc[farm.name]
-    with cols[i % 3].container(border=True):
-        st.markdown(f"**{farm.name}** · {farm.crop}")
-        reading = "no data" if pd.isna(s.reading) else f"{s.reading:.1f} mm"
-        st.caption(f"Sensor says: {reading} · Agent believes: {s.estimate:.1f} mm · "
-                   f"Real (hidden): {s.start:.1f} mm")
-        a, b = st.columns(2)
-        a.metric("Smart agent gives", f"{s.given:.1f} mm")
-        b.metric("Fixed schedule gives", f"{f.given:.1f} mm")
-        if s.flag == "suspect":
-            st.warning("Sensor suspect: using the agent's own estimate")
-        elif s.flag == "missing":
-            st.info("No reading today: using the agent's own estimate")
-        status = []
-        status.append("🔴 Smart: stressed" if s.stressed else "🟢 Smart: OK")
-        status.append("🔴 Fixed: stressed" if f.stressed else "🟢 Fixed: OK")
-        st.caption(" · ".join(status) + " (end of day)")
+    reading = "Missing" if pd.isna(s.reading) else f"{s.reading:.1f} mm"
+    issue = {"suspect":"Sensor suspect", "missing":"No reading"}.get(s.flag)
+    warning = f'<div class="issue">{issue} · Using estimate</div>' if issue else ""
+    cards.append(f"""<section class="plot {'bad' if issue else ''}">
+    <header><div class="crop" style="background-position:{[5,50,94][i%3]}% {43 if i<3 else 86}%"></div>
+    <div><small>{farm.name}</small><strong>{farm.crop}</strong></div></header>
+    <div class="dose"><div>Smart agent<b>{s.given:.1f} mm</b></div><div>Fixed schedule<b>{f.given:.1f} mm</b></div></div>
+    <div class="reading"><span>Sensor {reading}</span><span>Estimate {s.estimate:.1f} mm</span></div>
+    <div class="condition"><span>Smart · {'Stressed' if s.stressed else 'Healthy'}</span><span>Fixed · {'Stressed' if f.stressed else 'Healthy'}</span></div>
+    {warning}</section>""")
+st.html('<div class="orchard">' + ''.join(cards) + '</div>')
 
 # ---------------- details ----------------
-tab1, tab2, tab3 = st.tabs(["Farm history", "Results for this run", "Agent alerts"])
+tab1, tab2, tab3, tab4 = st.tabs(["Farm history", "Results for this run", "Agent alerts", "Report results"])
 
 with tab1:
     farm_name = st.selectbox("Farm", [f.name for f in FARMS], index=2)
@@ -78,7 +79,9 @@ with tab1:
     for sys_key, (df, _) in data.items():
         rows = df[df.farm == farm_name].set_index("day")
         chart[f"{rows.system.iloc[0]} (real moisture)"] = rows.end
+    chart["Agent estimate"] = smart_df[smart_df.farm == farm_name].set_index("day").estimate
     chart["Sensor reading"] = smart_df[smart_df.farm == farm_name].set_index("day").reading
+    chart["Actual start moisture"] = smart_df[smart_df.farm == farm_name].set_index("day").start
     chart["Stress line"] = spec.min_ok
     st.line_chart(chart)
     st.caption("Below the stress line the crop is not getting enough water.")
@@ -100,3 +103,35 @@ with tab3:
             st.write("⚠️ " + a)
     else:
         st.write("No alerts up to this day.")
+
+
+@st.cache_data
+def report_results():
+    rows = []
+    for case in SCENARIOS.values():
+        for system in ("fixed", "trusting", "smart"):
+            for trial in range(20):
+                records, _ = run(case, system, trial)
+                rows.append({"Scenario": case.name, "Strategy": records[0]["system"],
+                             **summarize(records, case)})
+    return pd.DataFrame(rows).groupby(["Scenario", "Strategy"], sort=False).mean().round(1)
+
+
+with tab4:
+    st.subheader("Five scenarios across 300 runs")
+    st.caption("Each strategy faces the same 20 seeds (0–19) for 30 days. Sidebar controls apply to the single-run views.")
+    report = report_results().rename(columns={
+        "needs_met_pct": "Farm-days above or at stress level (%)",
+        "stressed_farm_days": "Stressed farm-days",
+        "water_used_mm": "Water used (mm)",
+        "water_wasted_mm": "Water wasted (mm)",
+        "needs_met_during_problem_pct": "Needs met during problem (%)",
+    })
+    st.markdown("**All problems combined**")
+    st.dataframe(report.loc[SCENARIOS["combined"].name])
+    for metric in report.columns:
+        st.markdown(f"**{metric}**")
+        values = report[metric].unstack().reindex([c.name for c in SCENARIOS.values()]).dropna(how="all")
+        st.bar_chart(values, stack=False, color=["#687288", "#d67532", "#10745b"])
+    st.download_button("Download report results", report.to_csv(), "experiment-results.csv", "text/csv")
+
