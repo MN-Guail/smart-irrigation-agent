@@ -2,7 +2,7 @@
 
 CS3081 Artificial Intelligence, Effat College of Engineering, Fall 2026
 Instructor: Dr Naila Marir
-Group: [X], Section: [1 / 2]
+Group: [X], Section: 1
 
 ## Links
 
@@ -11,7 +11,7 @@ Group: [X], Section: [1 / 2]
 
 ## About the project
 
-[2-3 sentences: What is the problem? Which AI method did you use?]
+Six farms share one limited daily water supply, and their soil-moisture sensors can get stuck, report impossible values or go silent. Our rule-based agent predicts each farm's moisture, rejects readings that disagree with the prediction by more than 10 mm, raises an alert after three suspect days, and then splits the water with a max–min allocation that never exceeds the supply and serves the farms closest to stress first. Over 5 scenarios × 20 runs, it kept 100% of farm-days above the stress level, compared with 94.1% for a fixed schedule and 66.0% for an agent that trusts its sensors when all problems occur together.
 
 ## How to install
 
@@ -42,8 +42,8 @@ pandas, matplotlib, streamlit, pytest (all listed in requirements.txt). Python 3
 
 | Name | Student ID | What she or he did |
 |---|---|---|
-| Mohammed Guail | S24108974 | [work] |
-| Ali Ahmed | S24109004 | [work] |
-| Abdulrahman Al Shalhoub | S24109270 | [work] |
-| Hamed Almehdhar | S24109392 | [work] |
-| Faisal Al Sahli | S24109633 | [work] |
+| Mohammed Guail | S24108974 | Agent rules and water split, tests (`agents.py`, `tests/test_agent.py`) |
+| Ali Ahmed | S24109004 | Simulated farms, sensors and fault scenarios (`environment.py`, `scenarios.py`) |
+| Abdulrahman Al Shalhoub | S24109270 | Dashboard and experiments (`dashboard.py`, `run_experiments.py`) |
+| Hamed Almehdhar | S24109392 | Agent design (rules, constraints) and architecture figure |
+| Faisal Al Sahli | S24109633 | Problem statement, literature review and poster |
