@@ -7,7 +7,7 @@ Group: [X], Section: [1 / 2]
 ## Links
 
 - GitHub: https://github.com/MN-Guail/smart-irrigation-agent
-- Video (5 minutes maximum): [paste link]
+- Video (5 minutes maximum): https://drive.google.com/file/d/1a6HDPlfapDn4tVxp4Z8xFSm8KRInccVY/view?usp=sharing
 
 ## About the project
 
