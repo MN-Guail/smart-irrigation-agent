@@ -1,0 +1,16 @@
+scenario,system,water_used_mm,needs_met_pct,water_wasted_mm,stressed_farm_days,needs_met_during_problem_pct
+Normal,Fixed schedule,1140.0,100.0,0.0,0.0,
+Normal,Sensor-trusting agent,1136.8,100.0,0.0,0.0,
+Normal,Smart agent,1138.0,100.0,0.0,0.0,
+Faulty sensor,Fixed schedule,1140.0,100.0,0.0,0.0,100.0
+Faulty sensor,Sensor-trusting agent,1154.3,72.1,208.8,50.2,62.0
+Faulty sensor,Smart agent,1143.1,100.0,0.0,0.0,100.0
+Missing data,Fixed schedule,1140.0,100.0,0.0,0.0,100.0
+Missing data,Sensor-trusting agent,1136.6,99.9,0.7,0.1,99.8
+Missing data,Smart agent,1140.4,100.0,0.0,0.0,100.0
+Water shortage,Fixed schedule,1026.4,94.1,0.0,10.6,93.8
+Water shortage,Sensor-trusting agent,1052.2,100.0,0.0,0.0,100.0
+Water shortage,Smart agent,1053.4,100.0,0.0,0.0,100.0
+Everything at once,Fixed schedule,1026.4,94.1,0.0,10.6,92.0
+Everything at once,Sensor-trusting agent,1038.2,66.0,126.2,61.2,53.7
+Everything at once,Smart agent,1058.6,100.0,0.0,0.0,100.0
